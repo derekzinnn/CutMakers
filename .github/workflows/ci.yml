@@ -1,7 +1,7 @@
 name: CI
 
-# Roda a cada push e PR. NAO e deploy (o deploy do VPS e manual, por git pull).
-# So valida: tipos, build e testes.
+# Roda a cada push e PR: tipos, build e testes. Push na main, depois de passar,
+# tambem dispara o job "deploy" abaixo (ver comentario la).
 on:
   push:
     branches: [main]
@@ -60,3 +60,33 @@ jobs:
         run: |
           pnpm --filter @cutmakers/api exec prisma migrate deploy
           pnpm --filter @cutmakers/api test:integration
+
+  # Deploy: so depois do "test" passar, e so em push na main (nao em PR). Entra na
+  # VPS por SSH e refaz exatamente os passos manuais de sempre:
+  #   git reset --hard origin/main (decisao do Derek: sobrescreve qualquer edicao
+  #     manual no checkout; docker-compose.yml e os Dockerfiles ficam de fora do
+  #     reset porque sao untracked de proposito, so existem na VPS)
+  #   docker compose build + up -d (reconstroi so o que mudou; a migration do
+  #     banco continua manual, nao entra aqui)
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-cutmakers
+      cancel-in-progress: false
+    steps:
+      - name: Deploy por SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/projects/CutMakers
+            git fetch origin main
+            git reset --hard origin/main
+            sudo docker compose build
+            sudo docker compose up -d
+            sudo docker image prune -f
