@@ -29,7 +29,7 @@ async function main() {
   }
 
   // ─── Categorias padrão ─────────────────────────────────────────────────────
-  const categories = ['Reels', 'YouTube', 'TikTok', 'Podcast', 'Corporativo', 'Wedding']
+  const categories = ['Reels', 'YouTube', 'TikTok', 'Podcast', 'Corporativo', 'Casamento']
 
   for (const name of categories) {
     await prisma.category.upsert({

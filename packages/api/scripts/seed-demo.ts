@@ -106,7 +106,7 @@ async function remove(): Promise<number> {
 
 // ─── Criação ───────────────────────────────────────────────────────────────────
 
-const CATEGORIES = ['Reels', 'YouTube', 'TikTok', 'Podcast', 'Corporativo', 'Wedding']
+const CATEGORIES = ['Reels', 'YouTube', 'TikTok', 'Podcast', 'Corporativo', 'Casamento']
 
 async function create(password: string) {
   const passwordHash = await bcrypt.hash(password, 10)

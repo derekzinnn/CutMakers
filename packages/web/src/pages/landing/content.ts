@@ -68,7 +68,7 @@ export const NEEDS = [
   },
   {
     need: 'Filmei um casamento e preciso do filme e do teaser',
-    category: 'Wedding',
+    category: 'Casamento',
     detail: 'Cinematográfico, com cor e som tratados.',
   },
 ]
