@@ -5,7 +5,7 @@ fase: em-desenvolvimento
 repo: derekzinnn/CutMakers
 producao: https://cutmakers.derek.dev.br
 stack: pnpm workspaces, Express + Prisma, Vite + React, Supabase Postgres
-deploy: manual (git pull na VPS) — push na main não publica nada sozinho
+deploy: automático (GitHub Actions, SSH na VPS) a cada push na main, depois do CI passar; migration continua manual
 responsavel: Derek
 ---
 
@@ -62,7 +62,7 @@ packages/web/src   components/{layout/DashboardShell, ui/} · hooks/ (use-cached
 - ❌ Supabase Auth ou Storage (JWT próprio; uploads só Cloudinary) · ❌ vídeo passando pelo servidor
 - ❌ `passwordHash` em DTO · ❌ commitar `.env` · ❌ hex cru (só tokens `var(--card)`, `bg-brand`…)
 - ❌ cores/fontes antigas (#0D1B2A, #162436, #F4631E, Syne/DM Sans) · ❌ `bg-input/40` em token oklch
-- ❌ Docker/Caddy/Compose no repo — deploy é manual do Derek
+- ❌ Docker/Compose/Dockerfiles no repo (ficam só na VPS, untracked de propósito) · ❌ migration no deploy automático (continua manual)
 - Integridade acadêmica: o Derek precisa entender e defender todo o código — explicar o porquê do que for gerado.
 
 ## Fases
@@ -92,6 +92,8 @@ Pendente local: pasta `memory/` não versionada — decidir se vai para o git.
 
 Formato: `AAAA-MM-DD — decisão — motivo` (mais recente no topo). Histórico completo em `docs/contexto-completo.md` → "Progresso".
 
+- 2026-12-01 — PD2: README com setup do zero (2026-11-30) e documento de entrega para a banca em `docs/entrega-pd2.md`; categoria "Wedding" renomeada para "Casamento". Entrega 2026-12-07.
+- 2026-11-30 — **Deploy automático:** job `deploy` em `.github/workflows/ci.yml` roda por SSH (`git reset --hard origin/main`, `docker compose build` + `up -d`) só em push na `main`, depois do `test` passar. Migration de banco fica de fora (decisão do Derek); docker-compose e Dockerfiles seguem só na VPS. Exige os secrets `VPS_HOST`, `VPS_USER` e `VPS_SSH_KEY`. (Substitui a regra antiga de deploy manual por `git pull`.)
 - 2026-11-03 — Check-up de segurança (7 correções, PR #2): handler assíncrono sem `next(err)` derrubava a API inteira num
   erro de banco ou corrida (auth/editor controllers); `tokenVersion` em `User` derruba sessão aberta na troca de senha e no
   vínculo de login Google (que também passa a invalidar a senha antiga — fechava um sequestro de conta por e-mail);
